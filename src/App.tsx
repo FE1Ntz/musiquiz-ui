@@ -8,6 +8,10 @@ import ArtistSearchPage from './pages/admin/ArtistSearchPage';
 import GameSetupPage from './pages/game/GameSetupPage';
 import GamePlayPage from './pages/game/GamePlayPage';
 import GameResultsPage from './pages/game/GameResultsPage';
+import MultiplayerLobbyPage from './pages/multiplayer/MultiplayerLobbyPage';
+import MultiplayerRoomPage from './pages/multiplayer/MultiplayerRoomPage';
+import MultiplayerPlayPage from './pages/multiplayer/MultiplayerPlayPage';
+import MultiplayerResultsPage from './pages/multiplayer/MultiplayerResultsPage';
 
 export default function App() {
   return (
@@ -18,10 +22,16 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/forbidden" element={<ForbiddenPage />} />
 
-          {/* Game (public) */}
+          {/* Single-player game (public) */}
           <Route path="/game" element={<GameSetupPage />} />
           <Route path="/game/:id" element={<GamePlayPage />} />
           <Route path="/game/:id/results" element={<GameResultsPage />} />
+
+          {/* Multiplayer (public) */}
+          <Route path="/multiplayer" element={<MultiplayerLobbyPage />} />
+          <Route path="/multiplayer/:id" element={<MultiplayerRoomPage />} />
+          <Route path="/multiplayer/:id/play" element={<MultiplayerPlayPage />} />
+          <Route path="/multiplayer/:id/results" element={<MultiplayerResultsPage />} />
 
           {/* Admin */}
           <Route

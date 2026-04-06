@@ -87,6 +87,67 @@ export type Difficulty = 'easy' | 'medium' | 'hard';
 export type AnswerMode = 'multiple_choice' | 'text_input';
 export type GameStatus = 'waiting' | 'in_progress' | 'finished' | 'abandoned';
 
+// ── Multiplayer ──────────────────────────────────────────────────────────────
+
+export type RoomStatus = 'waiting_for_players' | 'starting' | 'in_progress' | 'between_rounds' | 'finished';
+
+export interface GamePlayer {
+  id: number;
+  nickname: string;
+  score: number;
+  correct_answers_count: number;
+  is_host: boolean;
+  is_connected: boolean;
+}
+
+export interface GameRoom {
+  id: number;
+  code: string;
+  artist: Pick<Artist, 'id' | 'name' | 'cover'>;
+  difficulty: Difficulty;
+  answer_mode: AnswerMode;
+  status: RoomStatus;
+  max_players: number;
+  current_round: number;
+  total_rounds: number;
+  players?: GamePlayer[];
+  current_round_data?: CurrentRoundData;
+  track_options?: { id: number; title: string }[];
+  started_at?: string;
+  finished_at?: string;
+}
+
+export interface CreateRoomParams {
+  artist_id: number;
+  difficulty?: Difficulty;
+  answer_mode?: AnswerMode;
+  total_rounds?: number;
+  max_players?: number;
+  nickname: string;
+}
+
+export interface JoinRoomParams {
+  nickname: string;
+}
+
+export interface CreateRoomResponse {
+  room: GameRoom;
+  player: GamePlayer;
+  player_token: string;
+}
+
+export interface JoinRoomResponse {
+  room: GameRoom;
+  player: GamePlayer;
+  player_token: string;
+}
+
+export interface MultiplayerAnswerResult {
+  correct: boolean;
+  points_awarded: number;
+  updated_total_score: number;
+}
+
 /** Returned by GET /api/games/{id} (show/state) */
 export interface GameState {
   id: number;
@@ -110,6 +171,7 @@ export interface CurrentRoundData {
   preview_url: string;
   snippet_start_second: number;
   snippet_end_second: number;
+  is_completed?: boolean;
   started_at?: string;
 }
 
@@ -149,6 +211,61 @@ export interface SubmitAnswerParams {
   guessed_track_id?: number;
   text_guess?: string;
   answer_time_ms: number;
+}
+
+// ── WebSocket Events (Laravel Reverb) ────────────────────────────────────────
+
+export interface PlayerJoinedRoomEvent {
+  room_code: string;
+  player: Pick<GamePlayer, 'id' | 'nickname' | 'is_host'>;
+  player_count: number;
+  max_players: number;
+}
+
+export interface PlayerLeftRoomEvent {
+  room_code: string;
+  player: Pick<GamePlayer, 'id' | 'nickname'>;
+  player_count: number;
+}
+
+export interface RoundStartedEvent {
+  room_code: string;
+  round_number: number;
+  total_rounds: number;
+  preview_url: string;
+  snippet_start_second: number;
+  snippet_end_second: number;
+  difficulty: Difficulty;
+  track_options: { id: number; title: string }[] | null;
+  started_at: string;
+}
+
+export interface RoundPlayerResult {
+  player_id: number;
+  nickname: string;
+  is_correct: boolean;
+  points_awarded: number;
+  answer_time_ms: number;
+  total_score: number;
+}
+
+export interface RoundResultsEvent {
+  room_code: string;
+  round_number: number;
+  correct_track: { id: number; title: string };
+  player_results: RoundPlayerResult[];
+}
+
+export interface GameFinishedEvent {
+  room_code: string;
+  status: 'finished';
+  leaderboard: {
+    player_id: number;
+    nickname: string;
+    score: number;
+    correct_answers_count: number;
+  }[];
+  finished_at: string;
 }
 
 // ── Paginated Response ───────────────────────────────────────────────────────
