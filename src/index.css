@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #08080c;
+  color: #e4e4e7;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+/* Force YouTube iframe to fill its container */
+#root iframe {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
