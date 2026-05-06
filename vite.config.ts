@@ -12,5 +12,10 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+    host: true, // ensures the server listens on all network interfaces
+    port: 5174,
+    watch: {
+      usePolling: true // enables file watching in Docker environments
+    }
   },
 })
